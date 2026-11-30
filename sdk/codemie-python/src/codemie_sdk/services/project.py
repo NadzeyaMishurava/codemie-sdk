@@ -115,6 +115,7 @@ class ProjectService:
         sort_by: Literal["name", "created_at"] | None = None,
         sort_order: Literal["asc", "desc"] = "asc",
         cost_center_ids: list[UUID] | None = None,
+        budget_category: str | None = None,
     ) -> PaginatedProjectListResponse:
         """List projects visible to current user with pagination and search.
 
@@ -129,6 +130,10 @@ class ProjectService:
             sort_order: Sort direction (asc or desc)
             cost_center_ids: Return only projects assigned to any of these cost centers;
                 sent as one repeated query parameter per id, omitted when empty or None
+            budget_category: Return only projects with an assigned budget in this category
+                (for example ``platform``, ``cli`` or ``premium_models``). It selects which
+                projects are listed and does not change the budget rows of a listed project.
+                Omitted when None. The server answers 400 when budget enforcement is off.
 
         Returns:
             PaginatedProjectListResponse with projects and pagination info
@@ -150,6 +155,8 @@ class ProjectService:
             params["search"] = search
         if sort_by is not None:
             params["sort_by"] = sort_by
+        if budget_category:
+            params["budget_category"] = budget_category
         if cost_center_ids:
             if isinstance(cost_center_ids, (str, UUID)):
                 raise TypeError(
