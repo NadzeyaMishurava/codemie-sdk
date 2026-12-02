@@ -131,9 +131,10 @@ class ProjectService:
             cost_center_ids: Return only projects assigned to any of these cost centers;
                 sent as one repeated query parameter per id, omitted when empty or None
             budget_category: Return only projects with an assigned budget in this category
-                (for example ``platform``, ``cli`` or ``premium_models``). It selects which
-                projects are listed and does not change the budget rows of a listed project.
-                Omitted when None. The server answers 400 when budget enforcement is off.
+                (``platform``, ``cli`` or ``premium_models``). When ``include_budgets`` is
+                True, each project's budget summaries are also limited to this category.
+                Omitted when None or empty. The server answers 422 for an unknown
+                category and 400 when budget enforcement is off.
 
         Returns:
             PaginatedProjectListResponse with projects and pagination info
